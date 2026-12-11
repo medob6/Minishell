@@ -60,7 +60,7 @@ t_ast_node	*compound_cmd(t_token **token, t_ast_type type)
 	while (*token && (*token)->type != TOKEN_EOF)
 	{
 		current = pipeline(token);
-		if (!current || current->type == TOKEN_EOF)
+		if (!current)
 			return (NULL);
 		add_child(compound, current);
 		if ((*token)->type == TOKEN_AND || (*token)->type == TOKEN_OR)
