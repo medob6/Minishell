@@ -75,9 +75,7 @@ char	*expand_the_value(char *str, t_env **env)
 	t_env	*tmp;
 	int		var_len;
 	int		index;
-	char	*old_str;
 
-	old_str = str;
 	str = &str[1];
 	tmp = *env;
 	while (tmp)

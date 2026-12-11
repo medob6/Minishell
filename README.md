@@ -1,153 +1,46 @@
-# MiniShell
+# Minishell
 
-A POSIX‑like command-line shell implemented as a learning project. Mini Shell is intended for education and experimentation and demonstrates core shell concepts: parsing, job control, pipelines, I/O redirection, builtins, process creation, and basic signal handling. The codebase is kept compact and readable so you can study and extend it.
+Minishell is a Unix shell written in C for the 42 curriculum by mbousset and salahian. It supports external commands, built-ins, pipelines, input and output redirection, here-documents, and environment expansion.
 
-Table of contents
-- Project overview
-- Features
-- Requirements
-- Build & run
-- Usage examples
-- Supported grammar & behavior
-- Built-in commands
-- Implementation notes
-- Testing & debugging
-- Known limitations
-- Contributing
-- License & credits
-- Contact
+## Build and try it
 
-Project overview
-----------------
-Mini Shell is a reimplementation of a Unix shell suitable for learning. It focuses on predictable behavior, clarity, and correctness for common shell operations.
+Use a Linux environment with a C compiler, Make, and the GNU Readline development headers. On Debian or Ubuntu, the development package is `libreadline-dev`. Python 3 is required for the smoke test.
 
-Goals
-- Implement the shell loop: read → parse → execute → wait → repeat
-- Support pipelines and file redirection
-- Provide essential builtins: cd, exit, export, unset, env, echo, pwd
-- Support background jobs with `&`
-- Handle basic signals (Ctrl‑C / SIGINT, Ctrl‑Z / SIGTSTP)
+```sh
+make
+./minishell
+```
 
-Not a goal
-- Full POSIX conformance
-- Advanced job control features (complex job lists, sophisticated fg/bg handling)
-- Full interactive line editing (use readline/libedit if needed)
+At the Minishell prompt, run these examples.
 
-Features
---------
-- Customizable interactive prompt
-- Tokenization with support for single and double quotes and escapes
-- Environment variable expansion (e.g., $HOME, ${VAR})
-- PATH resolution for executables
-- I/O redirection: `< file`, `> file`, `>> file`
-- Pipelines (e.g., `ls -l | grep '^d' | wc -l`)
-- Background execution with `&`
-- Builtins: `cd`, `exit`, `pwd`, `env`, `export`, `unset`, `echo`
-- Basic signal handling: Ctrl‑C interrupts the foreground job; Ctrl‑Z suspends (basic)
-- Helpful error messages for common failures
+```sh
+echo hello | tr a-z A-Z
+export MESSAGE=hello
+echo "$MESSAGE" > demo.txt
+cat < demo.txt
+exit
+```
 
-Requirements
-------------
-- POSIX-compatible OS (Linux, macOS)
-- C compiler (gcc/clang) if implemented in C (or the appropriate language toolchain)
-- make (if a Makefile is provided)
+The pipeline prints `HELLO`. The last `cat` reads `hello` from `demo.txt`. Run the examples from a disposable working directory if you already have a file with that name.
 
-Build & run
------------
-Typical (C project) steps:
+## How it works
 
-1. Clone:
-   git clone https://github.com/medob6/Minishell.git
-   cd Minishell
+```mermaid
+flowchart LR
+    Input["Readline input"] --> Lexer["Lexer"]
+    Lexer --> Parser["Command and pipeline parser"]
+    Parser --> Expand["Word and variable expansion"]
+    Expand --> Exec["Execution and redirections"]
+    Exec --> Builtins["Built-in commands"]
+    Exec --> Processes["External commands and pipes"]
+```
 
-2. Build:
-   make
+The built-ins include `cd`, `echo`, `env`, `exit`, `export`, `pwd`, and `unset`. Readline handles interactive input. The implementation focuses on the 42 exercise subset of shell syntax. Full shell scripting and background job control are outside that scope.
 
-3. Run:
-   ./minishell
-   mini$ echo "hello world"
-   mini$ exit
+## Test
 
-If your project uses a different build system, adapt these steps accordingly.
+```sh
+make test
+```
 
-Usage examples
---------------
-- Simple command:
-  mini$ /bin/ls -l
-
-- Path lookup:
-  mini$ ls -l
-
-- Redirection:
-  mini$ echo "line" > out.txt
-  mini$ cat < out.txt
-
-- Append:
-  mini$ echo "another" >> out.txt
-
-- Piping:
-  mini$ ps aux | grep python | wc -l
-
-- Background:
-  mini$ sleep 30 &
-
-- Environment:
-  mini$ export GREETING="hi"
-  mini$ echo $GREETING
-
-Built-in commands
------------------
-- cd [dir] — change directory; no args → $HOME
-- exit [n] — exit shell with status n (default 0)
-- pwd — print working directory
-- env — print environment variables
-- export NAME[=value] — set environment variable
-- unset NAME — remove environment variable
-- echo [args...] — print text (supports `-n`)
-
-Supported grammar & behavior
-----------------------------
-- Tokens separated by whitespace unless quoted
-- Single quotes (') are literal; double quotes (") allow expansion
-- Backslash `\` escapes the next character
-- Multiple redirections allowed; last redirection for an FD wins
-- Pipes connect stdout → stdin across commands
-- Trailing `&` backgrounds the whole pipeline
-- Shell exit status is the status of the last foreground pipeline
-
-Implementation notes (high level)
---------------------------------
-- Read loop:
-  - Read a line (getline or equivalent)
-  - Tokenize respecting quotes/escapes
-  - Parse tokens into commands/pipelines with redirections
-  - Execute: run builtins in the main process when appropriate; fork/exec external commands with proper redirections and pipe wiring; wait for foreground jobs
-- Signal handling:
-  - Parent ignores SIGINT/SIGTSTP while waiting; children use default handlers
-  - Background processes: optionally report PID
-- Error handling:
-  - Clear messages for file-open, fork/exec, and parse errors
-
-Testing & debugging
--------------------
-- Unit-test tokenizer/parser where feasible
-- Manual tests:
-  - Redirections: `cat < infile > outfile`
-  - Pipelines: `echo a b c | tr ' ' '\n' | wc -l`
-  - Quotes/expansion: `echo "a $HOME 'b'"`
-  - Background: `sleep 1 &`
-- Tools:
-  - valgrind (C) to detect leaks
-  - strace -f to inspect forks/execs
-
-Known limitations
------------------
-- Not fully POSIX-compliant
-- No advanced line editing (readline recommended)
-- Limited job control (fg/bg/jobs may be absent)
-- Partial support for complex parameter expansions and process substitution
-
-Contributing
-------------
-Contributions welcome: bug fixes, tests & CI, new features (heredoc, improved job control), docs improvements. Open issues or PRs with clear descriptions and tests.
-
+The smoke test uses a disposable directory and exercises a pipeline, a built-in and expansion, quoting, file redirection, here-documents, and exit status. GitHub Actions runs the test on Linux.

@@ -39,10 +39,8 @@ int	handle_par(char **str, char *c, int *i)
 int	handle_in_the_qouts(char **str, char *cmd_line, int *i)
 {
 	int		start;
-	char	quote;
 	int		n;
 
-	quote = cmd_line[*i];
 	start = *i;
 	n = 0;
 	while (cmd_line[*i] == '\'' || cmd_line[*i] == '"')
