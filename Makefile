@@ -1,4 +1,5 @@
-FLAGS= -Wall -Wextra -Werror -lreadline -g #-fsanitize=address
+CFLAGS ?= -Wall -Wextra -Werror -g
+LDLIBS += -lreadline
 
 SRC=  garbage_collector.c main.c \
       built_ins/create_the_main_list.c built_ins/env_helpers.c built_ins/export_helper1.c \
@@ -33,8 +34,8 @@ NAME= minishell
 
 all: $(NAME)
 
-$(NAME):
-	@$(CC) $(SRC) $(FLAGS) -o $(NAME)
+$(NAME): $(SRC) minishell.h $(wildcard */*.h)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) $(SRC) $(LDLIBS) -o $(NAME)
 
 clean:
 	@rm -f $(NAME)
@@ -42,4 +43,10 @@ clean:
 fclean: clean
 	@rm -f $(NAME)
 
-re: fclean all
+re: fclean
+	$(MAKE) all
+
+test: $(NAME)
+	python3 tests/smoke.py
+
+.PHONY: all clean fclean re test
